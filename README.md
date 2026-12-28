@@ -53,6 +53,9 @@ in the [herdr](https://herdr.dev) TUI. One install, the same recaps in both.
 
 ## Install
 
+> **On Windows, go to [On Windows (this fork)](#on-windows-this-fork).** The
+> steps before it install the original, which has no Windows support.
+
 ### In the Herdr app
 
 Ask the agent in your Herdr window to *add the mod at
@@ -107,17 +110,22 @@ have.
 ### On Windows (this fork)
 
 There's no Windows release, and `install.sh` doesn't run there, so the Herdr
-app's mod is set up by hand. With [Git](https://git-scm.com/) and
-[Go](https://go.dev/dl/) installed, in PowerShell:
+app's mod is built from source. It needs [Git](https://git-scm.com/) and
+[Go](https://go.dev/dl/).
 
-1. Build herdr-recap into the folder the mod looks in. The version in the
-   path must be the mod's `RECAP_VERSION` (in `app/mods/recap/main.js`,
-   `0.12.10` here). The first line removes a clone left by an earlier run:
+Ask the agent in your Herdr window to *add the mod at
+github.com/Bluewind8791/herdr-recap/tree/windows-port/app*: it follows the
+steps in [app/RECIPE.md](app/RECIPE.md). Or do it by hand, in PowerShell:
+
+1. Build herdr-recap into the folder the mod looks in, named for the mod's
+   version (`RECAP_VERSION` in `app/mods/recap/main.js`, which the third line
+   reads). The first line removes a clone left by an earlier run:
 
    ```powershell
    Remove-Item -Recurse -Force "$env:TEMP\herdr-recap-src" -ErrorAction SilentlyContinue
    git clone -b windows-port https://github.com/Bluewind8791/herdr-recap.git "$env:TEMP\herdr-recap-src"
-   go -C "$env:TEMP\herdr-recap-src" build -o "$env:USERPROFILE\.local\share\herdr-recap\app\0.12.10\herdr-recap.exe" .
+   $version = (Select-String -Path "$env:TEMP\herdr-recap-src\app\mods\recap\main.js" -Pattern 'RECAP_VERSION = "([^"]+)"').Matches[0].Groups[1].Value
+   go -C "$env:TEMP\herdr-recap-src" build -o "$env:USERPROFILE\.local\share\herdr-recap\app\$version\herdr-recap.exe" .
    ```
 
 2. Copy the mod into the app's folder. This works for an update too: it
@@ -144,10 +152,10 @@ Then press it. A missing `herdr-recap.exe` shows up as the popup's error,
 with the path it looked for. Then remove the clone
 (`$env:TEMP\herdr-recap-src`).
 
-To update, run all three steps again, with the new `RECAP_VERSION` in the
-path. Windows won't replace an `.exe` while it runs, so the build fails if
-herdr-recap.exe is running: close the Recap popup, wait a minute for
-recaps written in the background to finish, and run it again.
+To update, run all three steps again. Windows won't replace an `.exe` while
+it runs, so the build fails if herdr-recap.exe is running: close the Recap
+popup, wait a minute for recaps written in the background to finish, and run
+it again.
 
 What's different on Windows:
 
