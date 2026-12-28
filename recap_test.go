@@ -200,6 +200,8 @@ func TestRecapThatCarriesOnIsRefused(t *testing.T) {
 	for _, text := range []string{
 		`I'll rerun it now. <function_calls><invoke name=\"Bash\">`,
 		`<|DSML|function_calls>`,
+		`<｜DSML｜tool_calls>`,
+		`<｜tool▁calls▁begin｜><｜tool▁call▁begin｜>function`,
 		`Rerunning step 1. <tool_call>{\"name\": \"shell\"}</tool_call>`,
 	} {
 		out := []byte(`{"result": "` + text + `", "total_cost_usd": 0.01}`)
@@ -218,7 +220,7 @@ func TestRecapThatCarriesOnIsRefused(t *testing.T) {
 }
 
 func TestForkQuestionsLeadWithStop(t *testing.T) {
-	for _, p := range []string{codexPrompt, titlePrompt("", "")} {
+	for _, p := range []string{codexPrompt, titlePrompt("", "", ""), inLanguage(codexPrompt, "zh-CN"), titlePrompt("", "", "zh-CN")} {
 		if !strings.HasPrefix(p, stopStep) {
 			t.Errorf("doesn't lead with the stop: %q", p)
 		}
