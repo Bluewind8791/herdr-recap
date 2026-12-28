@@ -195,7 +195,7 @@ func writeOmpOverlay() (string, error) {
 	if err := f.Close(); err != nil {
 		return "", err
 	}
-	if err := os.Rename(f.Name(), path); err != nil {
+	if err := replaceFile(f.Name(), path); err != nil {
 		return "", err
 	}
 	return path, nil
